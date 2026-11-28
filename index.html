@@ -182,6 +182,26 @@ function prepare() {
 
 if (photo.complete && photo.naturalWidth) prepare();
 else photo.addEventListener('load',prepare,{once:true});
+
+// The approved 2026 season includes all of January 20 in Sweden.
+const adventEnds = Date.parse('2027-01-21T00:00:00+01:00');
+async function showAdvent() {
+  if (Date.now() >= adventEnds || new URLSearchParams(location.search).has('adventsprov')) return;
+  const { decorate } = await import('./advent.js');
+  if (Date.now() >= adventEnds) return;
+  const layers = decorate(photo.parentElement);
+  function checkSeason() {
+    const remaining = adventEnds - Date.now();
+    if (remaining > 0) {
+      setTimeout(checkSeason, Math.min(remaining, 86400000));
+    } else {
+      for (const canvas of layers) canvas.remove();
+    }
+  }
+  checkSeason();
+}
+if (photo.complete && photo.naturalWidth) showAdvent();
+else photo.addEventListener('load', showAdvent, { once: true });
 </script>
 </body>
 </html>
