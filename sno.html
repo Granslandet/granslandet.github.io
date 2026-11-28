@@ -13,7 +13,7 @@ a { color:#dfbd62 }
 </style>
 <main>
 <iframe title="Snöfall över Gränsland"></iframe>
-<footer><label><input type="checkbox" disabled> Visa snöfall</label><label>Intensitet <select id="intensitet"><option value="light">Lätt</option><option value="denser" selected>Tätare</option></select></label><a href="./">Till startsidan</a></footer>
+<footer><label><input type="checkbox" disabled> Visa snöfall</label><label>Intensitet <select id="intensitet"><option value="light">Lätt</option><option value="denser">Tätare</option><option value="heavy" selected>Kraftigt</option></select></label><a href="./">Till startsidan</a></footer>
 </main>
 <script type="module">
 const frame=document.querySelector('iframe');
@@ -53,17 +53,24 @@ frame.addEventListener('load', () => {
   const lightCount=flakes.length;
   addFlakes(292,false);
   addFlakes(46,true);
+  const denserCount=flakes.length;
+  addFlakes(876,false);
+  addFlakes(138,true);
+  const levels={
+    light: { count:lightCount, scale:1 },
+    denser: { count:denserCount, scale:1.12 },
+    heavy: { count:flakes.length, scale:1.12 ** 2 }
+  };
   function paint(t){
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    const denser=intensity.value==='denser';
-    const count=denser ? flakes.length : lightCount;
+    const { count, scale }=levels[intensity.value];
     for(let i=0;i<count;i++){
       const flake=flakes[i];
       const x=(flake.x+t*flake.drift+flake.sway*(1+Math.sin(t*.58+flake.phase)))%(canvas.width+12)-6;
       const y=(flake.y+t*flake.speed)%(canvas.height+12)-6;
       const lamp=Math.exp(-(((x-270)/65)**2+((y-388)/85)**2));
       const alpha=(flake.near ? .46 : .43)+lamp*.26;
-      const r=flake.radius*(denser ? 1.12 : 1);
+      const r=flake.radius*scale;
       const softness=ctx.createRadialGradient(x,y,0,x,y,r);
       softness.addColorStop(0,'rgba(239,236,224,'+alpha+')');
       softness.addColorStop(.42,'rgba(231,230,222,'+alpha*.82+')');
