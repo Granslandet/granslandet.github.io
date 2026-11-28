@@ -61,7 +61,7 @@ frame.addEventListener('load', () => {
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();
   }
   function play() {
-    const bursts=[[0,1518,294,34],[6,1668,241,44],[11.6,1574,279,32],[13.2,1640,224,48]];
+    const bursts=[[0,1518,282,43],[6,1668,237,53],[11.6,1574,275,39],[13.2,1640,220,57]];
     const sparks=bursts.map(()=>Array.from({length:48},(_,i)=>({
       angle:(i+Math.random()*.8)*Math.PI/24,
       speed:.55+Math.random()*.45, light:.4+Math.random()*.55
@@ -76,7 +76,7 @@ frame.addEventListener('load', () => {
         if(t<1.25) {
           const progress=1-Math.pow(1-t/1.25,1.45);
           const head=y+(413-y)*(1-progress);
-          line(x-7+7*progress,head+6,x-6+6*progress,head,.8,1.65);
+          line(x-7+7*progress,head+11,x-6+6*progress,head,.95,2.3);
           return;
         }
         const age=t-1.25, fade=Math.pow(Math.max(0,1-age/2.15),1.35);
@@ -85,7 +85,7 @@ frame.addEventListener('load', () => {
           const dx=Math.cos(spark.angle)*spread*spark.speed;
           const dy=Math.sin(spark.angle)*spread*spark.speed;
           const fall=age*age*6;
-          line(x+.92*dx,y+.92*dy+fall,x+dx,y+dy+fall,fade*spark.light,1.7);
+          line(x+.92*dx,y+.92*dy+fall,x+dx,y+dy+fall,Math.min(1,fade*spark.light*1.22),2.15);
         }
         if(n===1 || n===3) for(let i=0;i<7;i++){
           const cx=x+Math.sin(i*4+.8*age)*4;
