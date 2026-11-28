@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advent i Gränsland</title>
+<style>
+body { margin:0; color:#eee9dd; background:#202323; font:1rem/1.5 system-ui,sans-serif }
+main { max-width:128rem; margin:auto }
+iframe { width:100%; aspect-ratio:2; border:0; display:block }
+footer { display:flex; gap:2rem; align-items:center; padding:.8rem 1rem }
+input { accent-color:#dfbd62 }
+a { color:#dfbd62 }
+</style>
+<main>
+<iframe title="Gränsland i advent"></iframe>
+<footer><label><input type="checkbox" checked> Visa adventspynt</label><a href="./">Till startsidan</a></footer>
+</main>
+<script type="module">
+const frame = document.querySelector('iframe');
+const toggle = document.querySelector('input');
+frame.addEventListener('load', () => {
+  const doc = frame.contentDocument;
+  const scene = doc.querySelector('.stad');
+  if (!scene) return;
+  const photo = scene.querySelector('img');
+  doc.body.replaceChildren(scene);
+  doc.documentElement.style.overflow = 'hidden';
+  for (const link of scene.querySelectorAll('a')) link.target = '_top';
+  frame.style.aspectRatio = photo.naturalWidth + '/' + photo.naturalHeight;
+  function sheet(before) {
+    const canvas = doc.createElement('canvas');
+    canvas.width = 1774;
+    canvas.height = 887;
+    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+    scene.insertBefore(canvas,before);
+    return canvas.getContext('2d');
+  }
+  const snow = sheet(scene.querySelector('.skymning'));
+  const lights = sheet(scene.querySelector('a'));
+  let seed = 202611;
+  function random() {
+    seed = (Math.imul(1664525,seed)+1013904223)>>>0;
+    return seed/4294967296;
+  }
+  function stroke(ctx,x,y,endX,endY,color,width) {
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(endX,endY);
+    ctx.strokeStyle=color; ctx.lineWidth=width; ctx.lineCap='round'; ctx.stroke();
+  }
+  // Catch snow along tile ridges using the current photograph's highlights.
+  snow.drawImage(photo,0,0,1774,887);
+  const roof=snow.getImageData(624,376,355,120);
+  snow.clearRect(0,0,1774,887);
+  for(let y=0;y<120;y++) for(let x=0;x<355;x++) {
+    const i=(y*355+x)*4;
+    const value=roof.data[i];
+    const ripple=Math.sin(x*.061+y*.13)*10+Math.sin(x*.19-y*.05)*5;
+    roof.data[i]=209; roof.data[i+1]=209; roof.data[i+2]=201;
+    roof.data[i+3]=Math.max(0,Math.min(220,(value-38+ripple)*2.7));
+  }
+  const patch=doc.createElement('canvas');
+  patch.width=355; patch.height=120;
+  patch.getContext('2d').putImageData(roof,0,0);
+  snow.save(); snow.beginPath();
+  for(const [i,[x,y]] of [[626,378],[733,386],[738,399],[778,401],[778,388],[912,398],[978,486],[735,492]].entries()) {
+    if(i===0) snow.moveTo(x,y); else snow.lineTo(x,y);
+  }
+  snow.closePath(); snow.clip(); snow.drawImage(patch,624,376); snow.restore();
+  function dust(x,y,dx,dy,width) {
+    const n=Math.ceil(Math.hypot(dx,dy)*2);
+    for(let i=0;i<n;i++){
+      const t=random(), drift=(random()-.5)*width;
+      stroke(snow,x+t*dx,y+t*dy+drift,x+t*dx+1+random()*2,y+t*dy+drift,
+        'rgba(222,222,211,'+(.12+random()*.48)+')',.6+random());
+    }
+  }
+  dust(128,472,54,-5,2); dust(143,496,61,-9,2);
+  dust(1598,595,82,13,2.6); dust(1610,626,93,14,2.2);
+  for(const [x,y] of [[428,599],[696,642],[985,616]]) dust(x-3,y,7,0,2);
+  // A sparse spruce, with individual drooping sprays and an irregular outline.
+  const cx=1370, foot=616, height=105;
+  stroke(snow,cx,foot,cx-1,foot-height,'#535046',2.2);
+  for(let tier=0;tier<38;tier++){
+    const depth=1-tier/39, y=foot-height+height*depth*.89;
+    for(const side of [-1,1]){
+      const reach=(4+29*depth)*(.62+.4*random());
+      const tipY=y+reach*(.20+.26*random());
+      stroke(snow,cx,y,cx+side*reach,tipY,'#484b41',1);
+      for(let k=0;k<reach*2;k++){
+        const t=random(), x=cx+side*t*reach;
+        const by=y+(tipY-y)*t, length=(2+4*random())*(1.25-.55*t);
+        stroke(snow,x,by,x+side*length*.65,by+length*(random()-.24),
+          random()<.55?'rgba(63,70,60,.82)':'rgba(94,99,84,.65)',.65+random()*.6);
+      }
+    }
+  }
+  function bulb(x,y,r) {
+    const halo=lights.createRadialGradient(x,y,0,x,y,r*4);
+    halo.addColorStop(0,'rgba(255,215,155,.65)'); halo.addColorStop(1,'rgba(255,201,134,0)');
+    lights.fillStyle=halo; lights.fillRect(x-4*r,y-4*r,8*r,8*r);
+    lights.beginPath(); lights.arc(x,y,r*.66,0,2*Math.PI);
+    lights.fillStyle='#ffe6b7'; lights.fill();
+  }
+  for(let i=0;i<25;i++){
+    const t=(i+1)/28;
+    bulb(cx+Math.sin(i*.96)*t*26,foot-height+7+t*82,.60+random()*.48);
+  }
+  function candlestick(x,y,scale) {
+    stroke(snow,x-11*scale,y,x+11*scale,y,'#70624f',1.5*scale);
+    for(let i=-3;i<=3;i++) {
+      const px=x+i*3.2*scale, top=y-(5+(3-Math.abs(i))*2.2)*scale;
+      stroke(snow,px,y,px,top,'#c7b8a0',1.15*scale);
+      bulb(px,top,.95*scale);
+    }
+  }
+  candlestick(846,595,1.12);
+  candlestick(1147,354,.48);
+  candlestick(1259,265,.45);
+  function display() {
+    for(const ctx of [snow,lights]) ctx.canvas.hidden=!toggle.checked;
+  }
+  toggle.onchange=display;
+  display();
+});
+frame.src='./index.html';
+</script>
+</html>
