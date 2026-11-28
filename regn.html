@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regn i Gränsland</title>
+<style>
+body { margin:0; background:#202323; color:#eee9dd; font:1rem/1.5 system-ui,sans-serif }
+main { max-width:128rem; margin:auto }
+iframe { display:block; width:100%; aspect-ratio:2; border:0 }
+footer { display:flex; align-items:center; flex-wrap:wrap; gap:1.5rem; padding:.8rem 1rem }
+input { accent-color:#dfbd62 }
+a { color:#dfbd62 }
+</style>
+<main>
+<iframe title="Regn vid gatlyktan i Gränsland"></iframe>
+<footer><label><input type="checkbox" disabled> Visa regn</label><a href="./">Till startsidan</a></footer>
+</main>
+<script type="module">
+const frame=document.querySelector('iframe');
+const toggle=document.querySelector('input');
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+frame.addEventListener('load', () => {
+  const doc=frame.contentDocument;
+  const scene=doc.querySelector('.stad');
+  if (!scene) return;
+  doc.body.replaceChildren(scene);
+  doc.documentElement.style.overflow='hidden';
+  for (const link of scene.querySelectorAll('a')) link.target='_top';
+  const canvas=doc.createElement('canvas');
+  // The animated patch covers only the lamppost and wet intersection.
+  const left=125, top=325;
+  canvas.width=305; canvas.height=495;
+  canvas.style.cssText='position:absolute;pointer-events:none;left:'+100*left/1774+'%;top:'+100*top/887+'%;width:'+100*305/1774+'%;height:'+100*495/887+'%';
+  canvas.setAttribute('aria-hidden','true');
+  scene.insertBefore(canvas,scene.querySelector('a'));
+  const ctx=canvas.getContext('2d');
+  ctx.translate(-left,-top);
+  const drops=Array.from({length:135},()=>({
+    x:Math.random()*250, y:Math.random()*186, speed:165+Math.random()*120,
+    length:5+Math.random()*7, alpha:.24+Math.random()*.42
+  }));
+  const pools=[[263,640,27,9],[265,672,41,11],[242,731,42,12],[287,777,32,10]];
+  const rings=Array.from({length:14},(_,i)=>{
+    const [x,y,rx,ry]=pools[i%pools.length];
+    return {x,y,rx,ry,offset:Math.random()*6,period:2.3+Math.random()*2.8};
+  });
+  function paint(t) {
+    ctx.clearRect(left,top,canvas.width,canvas.height);
+    for(const drop of drops){
+      const depth=(drop.y+t*drop.speed)%186;
+      const y=342+depth, x=153+(drop.x+depth*.19)%250;
+      const spread=10+depth*.32;
+      const beam=Math.exp(-Math.pow((x-272+depth*.10)/spread,2));
+      const alpha=drop.alpha*beam*Math.min(1,depth/14)*Math.pow(1-depth/186,1.2);
+      if(alpha<.014) continue;
+      ctx.strokeStyle='rgba(249,230,195,'+alpha+')';
+      ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+drop.length*.19,y+drop.length);ctx.stroke();
+    }
+    for(const ring of rings){
+      const clock=t+ring.offset;
+      const age=clock%ring.period;
+      if(age>=1) continue;
+      const cycle=Math.floor(clock/ring.period);
+      const x=ring.x+ring.rx*Math.sin(2.4*cycle+ring.offset*9);
+      const y=ring.y+ring.ry*Math.sin(4.1*cycle+ring.offset);
+      ctx.strokeStyle='rgba(220,214,196,'+(.47*Math.sin(Math.PI*age)*(1-age))+')';
+      ctx.beginPath();ctx.ellipse(x,y,1+age*10,.45+age*2.2,0,0,Math.PI*2);ctx.stroke();
+    }
+  }
+  let request=0, last=-Infinity;
+  function animate(now){
+    if(now-last>=32){paint(now/1000);last=now;}
+    request=requestAnimationFrame(animate);
+  }
+  function update(){
+    cancelAnimationFrame(request);
+    ctx.clearRect(left,top,canvas.width,canvas.height);
+    if(toggle.checked && !document.hidden) request=requestAnimationFrame(animate);
+  }
+  function preference(){ toggle.checked=!motion.matches; update(); }
+  toggle.disabled=false;
+  toggle.onchange=update;
+  motion.addEventListener('change',preference);
+  document.addEventListener('visibilitychange',update);
+  preference();
+});
+frame.src='./index.html?adventsprov';
+</script>
+</html>
