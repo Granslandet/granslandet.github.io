@@ -202,6 +202,30 @@ async function showAdvent() {
 }
 if (photo.complete && photo.naturalWidth) showAdvent();
 else photo.addEventListener('load', showAdvent, { once: true });
+
+import { fireworks, newYearPhase } from './fyrverkerier.js';
+if (!new URLSearchParams(location.search).has('adventsprov')) {
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let activeMode = null;
+  let cancel = null;
+  let timer;
+  function refreshFireworks() {
+    clearTimeout(timer);
+    const now = Date.now();
+    const phase = newYearPhase(now);
+    const mode = document.hidden || motion.matches ? null : phase.mode;
+    if (activeMode !== mode) {
+      cancel?.();
+      cancel = mode ? fireworks(photo.parentElement, mode) : null;
+      activeMode = mode;
+    }
+    timer = setTimeout(refreshFireworks, Math.min(phase.next - now, 86400000));
+  }
+  motion.addEventListener('change', refreshFireworks);
+  document.addEventListener('visibilitychange', refreshFireworks);
+  window.addEventListener('pageshow', refreshFireworks);
+  refreshFireworks();
+}
 </script>
 </body>
 </html>
