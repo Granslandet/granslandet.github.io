@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tolvslaget i Gränsland</title>
+<style>
+body { margin:0; color:#eee9dd; background:#202323; font:1rem/1.5 system-ui,sans-serif }
+main { max-width:128rem; margin:auto }
+iframe { width:100%; aspect-ratio:2; border:0; display:block }
+footer { display:flex; gap:2rem; align-items:center; padding:.8rem 1rem }
+button { font:inherit; padding:.5rem 1rem; background:#dfc478; color:#202323; border:0; border-radius:.25rem; cursor:pointer }
+footer { flex-wrap:wrap }
+a { color:#dfbd62 }
+</style>
+<main>
+<iframe title="Gränsland vid midnatt"></iframe>
+<footer><button type="button" disabled>Prova tolvslaget</button><span role="status"></span><a href="./">Till startsidan</a></footer>
+</main>
+<script type="module">
+import { decorate } from './advent.js';
+const frame = document.querySelector('iframe');
+const button = document.querySelector('button');
+frame.addEventListener('load', () => {
+  const doc = frame.contentDocument;
+  const scene = doc.querySelector('.stad');
+  if (!scene) return;
+  const photo = scene.querySelector('img');
+  doc.body.replaceChildren(scene);
+  doc.documentElement.style.overflow = 'hidden';
+  for (const link of scene.querySelectorAll('a')) link.target = '_top';
+  frame.style.aspectRatio = photo.naturalWidth + '/' + photo.naturalHeight;
+  const [snow] = decorate(scene);
+  scene.querySelector('.skymning').style.setProperty('opacity','1','important');
+  scene.querySelector('.gryning').style.setProperty('opacity','0','important');
+  const sky = doc.createElement('canvas');
+  sky.width=1774; sky.height=887;
+  sky.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+  sky.setAttribute('aria-hidden','true');
+  scene.insertBefore(sky,snow);
+  const ctx=sky.getContext('2d');
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const status=document.querySelector('[role=status]');
+  let request=0;
+  function stop() {
+    cancelAnimationFrame(request);
+    request=0;
+    ctx.clearRect(0,0,sky.width,sky.height);
+    button.textContent='Prova tolvslaget';
+  }
+  function syncMotion() {
+    stop();
+    button.disabled=motion.matches;
+    status.textContent=motion.matches ? 'Stilla vy · minskad rörelse är aktiverad.' : '';
+  }
+  motion.addEventListener('change',syncMotion);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); });
+  syncMotion();
+  function line(x,y,x2,y2,alpha,width) {
+    ctx.strokeStyle='rgba(255,212,150,'+alpha+')';
+    ctx.lineWidth=width;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();
+  }
+  function play() {
+    const bursts=[[0,1518,294,34],[6,1668,241,44],[11.6,1574,279,32],[13.2,1640,224,48]];
+    const sparks=bursts.map(()=>Array.from({length:48},(_,i)=>({
+      angle:(i+Math.random()*.8)*Math.PI/24,
+      speed:.55+Math.random()*.45, light:.4+Math.random()*.55
+    })));
+    const start=performance.now();
+    function draw(time) {
+      const elapsed=(time-start)/1000;
+      ctx.clearRect(0,0,sky.width,sky.height);
+      bursts.forEach(([delay,x,y,size],n)=>{
+        const t=elapsed-delay;
+        if(t<0 || t>3.4) return;
+        if(t<1.25) {
+          const progress=1-Math.pow(1-t/1.25,1.45);
+          const head=y+(413-y)*(1-progress);
+          line(x-7+7*progress,head+6,x-6+6*progress,head,.8,1.65);
+          return;
+        }
+        const age=t-1.25, fade=Math.pow(Math.max(0,1-age/2.15),1.35);
+        const spread=size*(1-Math.exp(-age*2.1));
+        for(const spark of sparks[n]){
+          const dx=Math.cos(spark.angle)*spread*spark.speed;
+          const dy=Math.sin(spark.angle)*spread*spark.speed;
+          const fall=age*age*6;
+          line(x+.92*dx,y+.92*dy+fall,x+dx,y+dy+fall,fade*spark.light,1.7);
+        }
+        if(n===1 || n===3) for(let i=0;i<7;i++){
+          const cx=x+Math.sin(i*4+.8*age)*4;
+          line(cx-i*.6,430+i*3,cx+2+i*.6,430+i*3,fade*.19,1.1);
+        }
+      });
+      if(elapsed<16.7) request=requestAnimationFrame(draw);
+      else stop();
+    }
+    button.textContent='Avbryt tolvslaget';
+    request=requestAnimationFrame(draw);
+  }
+  button.onclick=()=>{ if(request) stop(); else if(!motion.matches) play(); };
+});
+frame.src='./index.html?adventsprov';
+</script>
+</html>
