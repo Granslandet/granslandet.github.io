@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snöfall i Gränsland</title>
+<style>
+body { margin:0; background:#202323; color:#eee9dd; font:1rem/1.5 system-ui,sans-serif }
+main { max-width:128rem; margin:auto }
+iframe { display:block; width:100%; aspect-ratio:2; border:0 }
+footer { display:flex; align-items:center; flex-wrap:wrap; gap:1.5rem; padding:.8rem 1rem }
+input { accent-color:#dfbd62 }
+a { color:#dfbd62 }
+</style>
+<main>
+<iframe title="Snöfall över Gränsland"></iframe>
+<footer><label><input type="checkbox" disabled> Visa snöfall</label><a href="./">Till startsidan</a></footer>
+</main>
+<script type="module">
+const frame=document.querySelector('iframe');
+const toggle=document.querySelector('input');
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+frame.addEventListener('load', () => {
+  const doc=frame.contentDocument;
+  const scene=doc.querySelector('.stad');
+  if (!scene) return;
+  doc.body.replaceChildren(scene);
+  doc.documentElement.style.overflow='hidden';
+  for (const link of scene.querySelectorAll('a')) link.target='_top';
+  const canvas=doc.createElement('canvas');
+  canvas.width=1774; canvas.height=887;
+  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+  canvas.setAttribute('aria-hidden','true');
+  scene.insertBefore(canvas,scene.querySelector('a'));
+  const ctx=canvas.getContext('2d');
+  // Each plane has its own fall speed, drift and depth of field.
+  const flakes=[];
+  function addFlakes(count,near){
+    for(let i=0;i<count;i++){
+      const size=Math.random();
+      flakes.push({
+        x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+        radius:near ? 1.7+size*1.8 : .7+size*.75,
+        speed:near ? 28+size*17 : 11+size*11,
+        drift:near ? 10+size*7 : 4+size*4,
+        sway:near ? 7+size*6 : 2+size*4,
+        phase:Math.random()*Math.PI*2, near
+      });
+    }
+  }
+  addFlakes(146,false);
+  addFlakes(23,true);
+  function paint(t){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(const flake of flakes){
+      const x=(flake.x+t*flake.drift+flake.sway*(1+Math.sin(t*.58+flake.phase)))%(canvas.width+12)-6;
+      const y=(flake.y+t*flake.speed)%(canvas.height+12)-6;
+      const lamp=Math.exp(-(((x-270)/65)**2+((y-388)/85)**2));
+      const alpha=(flake.near ? .46 : .43)+lamp*.26;
+      const r=flake.radius;
+      const softness=ctx.createRadialGradient(x,y,0,x,y,r);
+      softness.addColorStop(0,'rgba(239,236,224,'+alpha+')');
+      softness.addColorStop(.42,'rgba(231,230,222,'+alpha*.82+')');
+      softness.addColorStop(1,'rgba(225,226,222,0)');
+      ctx.fillStyle=softness;
+      ctx.fillRect(x-r,y-r,2*r,2*r);
+    }
+  }
+  let request=0, last=-Infinity;
+  function animate(now){
+    if(now-last>=32){paint(now/1000);last=now;}
+    request=requestAnimationFrame(animate);
+  }
+  function update(){
+    cancelAnimationFrame(request);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(toggle.checked && !document.hidden) request=requestAnimationFrame(animate);
+  }
+  function preference(){ toggle.checked=!motion.matches; update(); }
+  toggle.disabled=false;
+  toggle.onchange=update;
+  motion.addEventListener('change',preference);
+  document.addEventListener('visibilitychange',update);
+  preference();
+});
+frame.src='./index.html?adventsprov';
+</script>
+</html>
