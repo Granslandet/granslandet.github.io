@@ -62,7 +62,7 @@ frame.addEventListener('load', () => {
   }
   function play() {
     const pastels=['255,182,147','255,157,202','155,209,255','157,244,210'];
-    const bursts=[[0,1518,269,62],[6,1668,237,53],[11.6,1574,275,39],[13.2,1640,220,57]];
+    const bursts=[[0,1428,284,66],[6,1668,237,53],[11.6,1574,275,39],[13.2,1640,220,57]];
     const sparks=bursts.map(()=>Array.from({length:48},(_,i)=>({
       angle:(i+Math.random()*.8)*Math.PI/24,
       speed:.55+Math.random()*.45, light:.4+Math.random()*.55
@@ -77,7 +77,18 @@ frame.addEventListener('load', () => {
         if(t<1.25) {
           const progress=1-Math.pow(1-t/1.25,1.45);
           const head=y+(413-y)*(1-progress);
-          line(x-7+7*progress,head+11,x-6+6*progress,head,.95,2.3);
+          const drift=n===0 ? 40 : 7;
+          const headX=x-drift*(1-progress);
+          if(n===0) {
+            const glow=ctx.createRadialGradient(headX,head,0,headX,head,19);
+            glow.addColorStop(0,'rgba(255,213,179,.66)');
+            glow.addColorStop(.32,'rgba(255,184,153,.25)');
+            glow.addColorStop(1,'rgba(255,184,153,0)');
+            ctx.fillStyle=glow;
+            ctx.fillRect(headX-19,head-19,38,38);
+          }
+          const trail=n===0 ? 24 : 11;
+          line(headX-trail*drift/(413-y),head+trail,headX,head,.95,n===0 ? 3.5 : 2.3);
           return;
         }
         const age=t-1.25, fade=Math.pow(Math.max(0,1-age/2.15),.92);
