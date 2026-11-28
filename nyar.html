@@ -55,13 +55,14 @@ frame.addEventListener('load', () => {
   motion.addEventListener('change',syncMotion);
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) stop(); });
   syncMotion();
-  function line(x,y,x2,y2,alpha,width) {
-    ctx.strokeStyle='rgba(255,212,150,'+alpha+')';
+  function line(x,y,x2,y2,alpha,width,color='255,212,150') {
+    ctx.strokeStyle='rgba('+color+','+alpha+')';
     ctx.lineWidth=width;
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();
   }
   function play() {
-    const bursts=[[0,1518,282,43],[6,1668,237,53],[11.6,1574,275,39],[13.2,1640,220,57]];
+    const pastels=['255,182,147','255,157,202','155,209,255','157,244,210'];
+    const bursts=[[0,1518,269,62],[6,1668,237,53],[11.6,1574,275,39],[13.2,1640,220,57]];
     const sparks=bursts.map(()=>Array.from({length:48},(_,i)=>({
       angle:(i+Math.random()*.8)*Math.PI/24,
       speed:.55+Math.random()*.45, light:.4+Math.random()*.55
@@ -79,17 +80,24 @@ frame.addEventListener('load', () => {
           line(x-7+7*progress,head+11,x-6+6*progress,head,.95,2.3);
           return;
         }
-        const age=t-1.25, fade=Math.pow(Math.max(0,1-age/2.15),1.35);
+        const age=t-1.25, fade=Math.pow(Math.max(0,1-age/2.15),.92);
         const spread=size*(1-Math.exp(-age*2.1));
+        const color=pastels[n];
+        const radius=5+spread*.88;
+        const halo=ctx.createRadialGradient(x,y,0,x,y,radius);
+        halo.addColorStop(0,'rgba('+color+','+(.35*fade)+')');
+        halo.addColorStop(1,'rgba('+color+',0)');
+        ctx.fillStyle=halo;
+        ctx.fillRect(x-radius,y-radius,2*radius,2*radius);
         for(const spark of sparks[n]){
           const dx=Math.cos(spark.angle)*spread*spark.speed;
           const dy=Math.sin(spark.angle)*spread*spark.speed;
           const fall=age*age*6;
-          line(x+.92*dx,y+.92*dy+fall,x+dx,y+dy+fall,Math.min(1,fade*spark.light*1.22),2.15);
+          line(x+.79*dx,y+.79*dy+fall,x+dx,y+dy+fall,Math.min(1,fade*spark.light*1.45),2.7,color);
         }
         if(n===1 || n===3) for(let i=0;i<7;i++){
           const cx=x+Math.sin(i*4+.8*age)*4;
-          line(cx-i*.6,430+i*3,cx+2+i*.6,430+i*3,fade*.19,1.1);
+          line(cx-i*.6,430+i*3,cx+2+i*.6,430+i*3,fade*.23,1.35,color);
         }
       });
       if(elapsed<16.7) request=requestAnimationFrame(draw);
