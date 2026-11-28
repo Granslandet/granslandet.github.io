@@ -86,7 +86,8 @@ frame.addEventListener('load', () => {
     lights.fillStyle='#ffe6b7'; lights.fill();
   }
   tree.decode().then(() => {
-    const left=1334, top=504, width=72, height=112;
+    const width=144, height=224;
+    const left=1370-width/2, top=616-height;
     snow.save();
     snow.filter='saturate(.52) brightness(1.12) blur(.35px)';
     snow.drawImage(tree,left,top,width,height);
