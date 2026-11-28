@@ -97,7 +97,7 @@
       <a class="grav" href="till-minne/" aria-label="Till minne av Carolines vän"><svg viewBox="0 0 14 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v18M2 7h10"/></svg></a>
     </div>
     <nav aria-label="Låtar">Låtar · <a href="singlar/saknad/">Saknad</a> · <a href="latar/stopp/">Stopp</a> · <a href="latar/when-tomorrow-comes/" lang="en">When Tomorrow Comes</a> · <a href="latar/inte-min-tur-an/">Inte min tur än</a> · <a href="latar/jag-reser-mig-igen/">Jag reser mig igen!</a> · <a href="latar/barn-av-var-tid/">Barn av vår tid</a></nav>
-    <nav aria-label="Om projektet"><a href="om/">Om Gränsland</a></nav>
+    <nav aria-label="Om projektet"><a href="om/">Om Gränsland</a> · <small>Väderåret 2010 bygger på bearbetade data från <a href="https://open-meteo.com/">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</small></nav>
   </main>
   <script type="module">
 const photo = document.querySelector('.stad img');
@@ -226,6 +226,8 @@ if (!new URLSearchParams(location.search).has('adventsprov')) {
   window.addEventListener('pageshow', refreshFireworks);
   refreshFireworks();
 }
+import { startWeather } from './vader.js';
+if (!new URLSearchParams(location.search).has('adventsprov')) startWeather(photo.parentElement);
 </script>
 </body>
 </html>
