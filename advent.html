@@ -15,6 +15,29 @@ a { color:#dfbd62 }
 <iframe title="Gränsland i advent"></iframe>
 <footer><label><input type="checkbox" checked> Visa adventspynt</label><a href="./">Till startsidan</a></footer>
 </main>
+<template id="fonsterstjarna">
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 60 90"
+       style="position:absolute;left:51.01466%;top:57.38444%;width:3.38219%;height:auto;pointer-events:none">
+    <defs>
+      <!-- Rutorna följer fotots karm, tvärslå och nedre mittspröjs. -->
+      <clipPath id="glas">
+        <path d="M17 16 L43 15 L43 40 L17 41 Z M17 44 L28 44 L28 79 L17 79 Z M33 44 L43 43 L43 79 L33 79 Z"/>
+      </clipPath>
+      <filter id="dis" x="-35%" y="-35%" width="170%" height="170%">
+        <feGaussianBlur stdDeviation=".75"/>
+      </filter>
+      <radialGradient id="papper">
+        <stop stop-color="#dfae8f"/><stop offset=".52" stop-color="#bb8877"/><stop offset="1" stop-color="#956d62"/>
+      </radialGradient>
+    </defs>
+    <g clip-path="url(#glas)">
+      <g filter="url(#dis)">
+        <path d="M30 15v15" stroke="#84766a" stroke-width=".6" opacity=".55"/>
+        <path class="papper" d="M30 29 L32 35.5 L37.8 32.7 L34.2 38.3 L39.7 41.3 L33.5 41.8 L34.3 47 L30 43.1 L25.7 47 L26.5 41.8 L20.3 41.3 L25.8 38.3 L22.2 32.7 L28 35.5 Z"/>
+      </g>
+    </g>
+  </svg>
+</template>
 <script type="module">
 import { decorate } from './advent.js';
 const frame = document.querySelector('iframe');
@@ -29,7 +52,12 @@ frame.addEventListener('load', () => {
   for (const link of scene.querySelectorAll('a')) link.target = '_top';
   frame.style.aspectRatio = photo.naturalWidth + '/' + photo.naturalHeight;
   const layers = decorate(scene);
+  const star = doc.importNode(document.querySelector('#fonsterstjarna').content.firstElementChild, true);
+  scene.insertBefore(star, scene.querySelector('a'));
+  const paper = star.querySelector('.papper');
   function display() {
+    paper.setAttribute('fill', toggle.checked ? 'url(#papper)' : '#916f68');
+    paper.setAttribute('opacity', toggle.checked ? '.52' : '.33');
     for (const canvas of layers) canvas.hidden = !toggle.checked;
   }
   toggle.onchange=display;
