@@ -31,7 +31,7 @@ a { color:#dfbd62 }
       </radialGradient>
     </defs>
     <g clip-path="url(#glas)">
-      <g transform="translate(1 2.5)" filter="url(#dis)">
+      <g transform="translate(1 -5)" filter="url(#dis)">
         <path d="M30 15v15" stroke="#84766a" stroke-width=".6" opacity=".55"/>
         <path class="papper" d="M30 29 L32 35.5 L37.8 32.7 L34.2 38.3 L39.7 41.3 L33.5 41.8 L34.3 47 L30 43.1 L25.7 47 L26.5 41.8 L20.3 41.3 L25.8 38.3 L22.2 32.7 L28 35.5 Z"/>
       </g>
@@ -57,7 +57,7 @@ frame.addEventListener('load', () => {
   const paper = star.querySelector('.papper');
   function display() {
     paper.setAttribute('fill', toggle.checked ? 'url(#papper)' : '#916f68');
-    paper.setAttribute('opacity', toggle.checked ? '.37' : '.24');
+    paper.setAttribute('opacity', toggle.checked ? '.46' : '.24');
     for (const canvas of layers) canvas.hidden = !toggle.checked;
   }
   toggle.onchange=display;
