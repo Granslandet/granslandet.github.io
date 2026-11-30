@@ -89,5 +89,6 @@ export function decorate(scene) {
   candlestick(1206,349,.55);
   candlestick(1146,388,.46);
   candlestick(1250,425,.50);
+  lights.canvas.classList.add('adventsljus');
   return [snow.canvas, lights.canvas];
 }
