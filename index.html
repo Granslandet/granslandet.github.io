@@ -19,6 +19,10 @@
     }
     .skymning, .gryning { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
 
+    .papper { fill:#813e40; opacity:.24; }
+    .stad:has(.adventsljus:not([hidden])) .papper { fill:url(#papper); opacity:.46; }
+    .plats.stjarna { left:52.77%; top:61.1%; width:2%; height:4%; }
+    .plats.stjarna span { white-space:nowrap; }
     .stad { position: relative; }
     img { display: block; width: 100%; height: auto; }
     .plats { position: absolute; left: 5.4%; top: 66.5%; transform: translate(-50%, -50%); width: 6%; height: 14%; min-width: 44px; min-height: 44px; border-radius: .4rem; }
@@ -89,15 +93,37 @@
       <img src="staden.png" alt="Gränsland. En stad i dis vid havet. Till vänster står en parkbänk under trädet och en stoppskylt vid korsningen. Bakom bänken ligger en liten skogskyrkogård. Ett fönster lyser i hyreshuset. På gångvägen går en flicka med skolväska mot porten. Till höger möter den steniga stranden havet. En bänk blickar ut över vattnet.">
       <canvas class="skymning" aria-hidden="true"></canvas>
       <canvas class="gryning" aria-hidden="true"></canvas>
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 60 90"
+       style="position:absolute;left:51.01466%;top:57.38444%;width:3.38219%;height:auto;pointer-events:none">
+    <defs>
+      <!-- Rutorna följer fotots karm, tvärslå och nedre mittspröjs. -->
+      <clipPath id="glas">
+        <path d="M17 16 L44 15 L44 39 L17 40 Z M17 45 L27.5 44.5 L27 79 L17 79 Z M34 44 L44 43.5 L43 79 L34 79 Z"/>
+      </clipPath>
+      <filter id="dis" x="-35%" y="-35%" width="170%" height="170%">
+        <feGaussianBlur stdDeviation=".95"/>
+      </filter>
+      <radialGradient id="papper">
+        <stop stop-color="#dfae8f"/><stop offset=".52" stop-color="#bb8877"/><stop offset="1" stop-color="#956d62"/>
+      </radialGradient>
+    </defs>
+    <g clip-path="url(#glas)">
+      <g transform="translate(1 -5)">
+        <path d="M30 20v9.5" stroke="#84766a" stroke-width=".38" opacity=".48"/>
+        <path filter="url(#dis)" class="papper" d="M30 29 L32 35.5 L37.8 32.7 L34.2 38.3 L39.7 41.3 L33.5 41.8 L34.3 47 L30 43.1 L25.7 47 L26.5 41.8 L20.3 41.3 L25.8 38.3 L22.2 32.7 L28 35.5 Z"/>
+      </g>
+    </g>
+  </svg>
       <a class="plats" href="latar/stopp/"><span>Stopp</span></a>
       <a class="plats bank" href="singlar/saknad/"><span>Saknad</span></a>
       <a class="plats strand" href="latar/when-tomorrow-comes/"><span lang="en">When Tomorrow Comes</span></a>
       <a class="plats fonster" href="latar/inte-min-tur-an/"><span>Inte min tur än</span></a>
       <a class="plats havsbank" href="latar/jag-reser-mig-igen/"><span>Jag reser mig igen!</span></a>
       <a class="plats barn" href="latar/barn-av-var-tid/"><span>Barn av vår tid</span></a>
+      <a class="plats stjarna" href="latar/en-stjarna-till/"><span>En stjärna till</span></a>
       <a class="grav" href="till-minne/" aria-label="Till minne av Carolines vän"><svg viewBox="0 0 14 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v18M2 7h10"/></svg></a>
     </div>
-    <nav aria-label="Låtar">Låtar · <a href="singlar/saknad/">Saknad</a> · <a href="latar/stopp/">Stopp</a> · <a href="latar/when-tomorrow-comes/" lang="en">When Tomorrow Comes</a> · <a href="latar/inte-min-tur-an/">Inte min tur än</a> · <a href="latar/jag-reser-mig-igen/">Jag reser mig igen!</a> · <a href="latar/barn-av-var-tid/">Barn av vår tid</a></nav>
+    <nav aria-label="Låtar">Låtar · <a href="singlar/saknad/">Saknad</a> · <a href="latar/stopp/">Stopp</a> · <a href="latar/when-tomorrow-comes/" lang="en">When Tomorrow Comes</a> · <a href="latar/inte-min-tur-an/">Inte min tur än</a> · <a href="latar/jag-reser-mig-igen/">Jag reser mig igen!</a> · <a href="latar/barn-av-var-tid/">Barn av vår tid</a> · <a href="latar/en-stjarna-till/">En stjärna till</a></nav>
     <nav aria-label="Om projektet"><a href="om/">Om Gränsland</a> · <small>Väderåret 2010 bygger på bearbetade data från <a href="https://open-meteo.com/">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</small></nav>
   </main>
   <script type="module">
